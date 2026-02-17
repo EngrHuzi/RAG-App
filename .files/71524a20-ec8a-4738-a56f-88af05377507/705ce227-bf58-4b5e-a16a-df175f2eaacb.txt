@@ -1,0 +1,15 @@
+**File:** test_document.txt
+**Relevance:** 86.96%
+
+**Content:**
+Artificial Intelligence and Machine Learning
+
+Artificial Intelligence (AI) is a branch of computer science dedicated to creating systems capable of performing tasks that typically require human intelligence. These tasks include learning, reasoning, problem-solving, perception, and language understanding.
+
+Machine Learning (ML) is a subset of AI that focuses on the development of algorithms and statistical models that enable computers to improve their performance on a specific task through experience and data, without being explicitly programmed.
+
+Key concepts in Machine Learning include:
+- Supervised Learning: Training models on labeled data
+- Unsupervised Learning: Finding patterns in unlabeled data
+- Reinforcement Learning: Learning through trial and error with rewards
+- Deep Learning: U...

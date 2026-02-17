@@ -1,0 +1,18 @@
+**File:** test_document.txt
+**Relevance:** 79.93%
+
+**Content:**
+# Artificial Intelligence and Machine Learning
+
+Artificial Intelligence (AI) is a branch of computer science dedicated to creating systems capable of performing tasks that typically require human intelligence. These tasks include learning, reasoning, problem-solving, perception, and language understanding.
+
+## Machine Learning Basics
+
+Machine Learning is a subset of AI that focuses on building systems that can learn from and make decisions based on data. The three main types of machine learning are:
+
+1. Supervised Learning: The algorithm learns from labeled training data and makes predictions.
+2. Unsupervised Learning: The algorithm finds patterns in unlabeled data.
+3. Reinforcement Learning: The algorithm learns through trial and error by receiving rewards or penalties.
+
+## Deep Learning
+...

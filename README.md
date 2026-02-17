@@ -23,6 +23,10 @@ A production-ready Retrieval-Augmented Generation (RAG) application built with F
 - **Database**: PostgreSQL (metadata storage)
 - **Deployment**: Docker Hub, Railway, Render, AWS, GCP, Azure
 
+
+## Demo Recording
+https://www.loom.com/share/77a54bce9c5f4e509a8f2761245fecdf
+
 ## Quick Start
 
 ### Prerequisites
