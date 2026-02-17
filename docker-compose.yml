@@ -1,0 +1,71 @@
+# Local development Docker Compose configuration
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: rag-postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=rag_app
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI Backend
+  api:
+    build:
+      context: .
+      target: runtime
+    container_name: rag-api
+    ports:
+      - "8001:8001"
+    volumes:
+      - chroma_db:/app/data/chroma_db
+      - hf_cache:/app/.cache/huggingface
+      - uploads:/app/data/documents
+    environment:
+      - APP_ENV=development
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/rag_app
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - EMBEDDING_MODEL=intfloat/e5-small-v2
+      - LLM_MODEL=models/gemini-2.0-flash-exp
+      - CHROMA_PERSIST_DIRECTORY=/app/data/chroma_db
+      - VECTOR_DIMENSION=384
+      - LOG_LEVEL=DEBUG
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Chainlit Frontend
+  chainlit:
+    build:
+      context: .
+      target: runtime
+    container_name: rag-chainlit
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf_cache:/app/.cache/huggingface
+    environment:
+      - API_URL=http://api:8001
+      - CHAINLIT_PORT=8000
+    depends_on:
+      - api
+    command: chainlit run frontend/chainlit_app.py -h 0.0.0.0 -p 8000
+
+volumes:
+  postgres_data:
+  chroma_db:
+  hf_cache:
+  uploads:
+
+networks:
+  default:
+    name: rag-network

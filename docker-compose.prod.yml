@@ -1,0 +1,63 @@
+# Production Docker Compose configuration
+# Usage: docker-compose -f docker-compose.prod.yml up -d
+services:
+  # FastAPI Backend (Production)
+  api:
+    build:
+      context: .
+      target: runtime
+    container_name: rag-api-prod
+    ports:
+      - "8001:8001"
+    volumes:
+      - chroma_db:/app/data/chroma_db
+      - hf_cache:/app/.cache/huggingface
+      - uploads:/app/data/documents
+    environment:
+      - APP_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - EMBEDDING_MODEL=intfloat/e5-small-v2
+      - LLM_MODEL=models/gemini-2.0-flash-exp
+      - CHROMA_PERSIST_DIRECTORY=/app/data/chroma_db
+      - VECTOR_DIMENSION=384
+      - LOG_LEVEL=INFO
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Chainlit Frontend (Production)
+  chainlit:
+    build:
+      context: .
+      target: runtime
+    container_name: rag-chainlit-prod
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf_cache:/app/.cache/huggingface
+    environment:
+      - API_URL=${API_URL:-http://api:8001}
+      - CHAINLIT_PORT=8000
+    depends_on:
+      api:
+        condition: service_healthy
+    command: chainlit run frontend/chainlit_app.py -h 0.0.0.0 -p 8000
+    restart: unless-stopped
+
+volumes:
+  chroma_db:
+    driver: local
+  hf_cache:
+    driver: local
+  uploads:
+    driver: local
+
+networks:
+  default:
+    name: rag-prod-network

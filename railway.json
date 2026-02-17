@@ -1,0 +1,36 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "docker": true,
+    "dockerfilePath": "Dockerfile",
+    "dockerContext": "."
+  },
+  "deploy": {
+    "startCommand": "gunicorn app.main:app -b 0.0.0.0:$PORT -w 4 --timeout 60 --worker-class uvicorn.workers.UvicornWorker",
+    "healthcheckPath": "/api/v1/health",
+    "healthcheckTimeout": 100,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+  },
+  "services": {
+    "API": {
+      "type": "web",
+      "ports": [
+        {
+          "port": 8001,
+          "targetPort": 8001
+        }
+      ]
+    }
+  },
+  "volumes": [
+    {
+      "mountPath": "/app/.cache/huggingface",
+      "name": "hf_cache"
+    },
+    {
+      "mountPath": "/app/data/documents",
+      "name": "documents"
+    }
+  ]
+}
